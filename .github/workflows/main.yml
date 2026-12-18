@@ -18,18 +18,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Unzip the mod project
-        run: unzip -o pixeltools-repo-ready.zip -x ".github/*"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
+      - name: Extract mod project
+        run: |
+          mkdir -p mod-source
+          unzip -o "pixeltools-repo-ready (2).zip" -d mod-source
 
       - name: Build mod with Gradle
-        run: ./gradlew clean build --no-daemon --stacktrace
+        working-directory: mod-source
+        run: gradle clean build --no-daemon --stacktrace
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: PixelTools-Mod
-          path: build/libs/*.jar
+          path: mod-source/build/libs/*.jar
           if-no-files-found: error
